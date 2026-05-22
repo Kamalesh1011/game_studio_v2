@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(npm create *)",
+      "Bash(npx *)",
+      "Bash(go mod *)",
+      "Bash(go get *)",
+      "Bash(npm run *)",
+      "Bash(go run *)",
+      "Bash(set MONGODB_URI=mongodb://localhost:27017/game_studio)",
+      "Bash(set JWT_SECRET=your-secret-key-change-in-production)",
+      "Bash(grep -E \"\\\\.\\(tsx|ts|js|jsx\\)$\")",
+      "Bash(grep -E \"\\\\.\\(html|js|ts|tsx\\)$\")",
+      "Bash(go list *)",
+      "Bash(npm list *)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :8080)",
+      "Bash(taskkill *)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(curl -s http://localhost:8080/api/auth/register -X POST -H \"Content-Type: application/json\" -d '{\"username\":\"testuser\",\"email\":\"test@example.com\",\"password\":\"testpass123\"}')",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npm *)",
+      "Bash(uipro *)",
+      "Bash(python3 *)",
+      "Bash(winget install *)",
+      "Bash(where python *)",
+      "Bash(python *)",
+      "Bash(/plugin marketplace *)",
+      "Bash(git init *)",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "mcp__plugin_context-mode_context-mode__ctx_execute",
+      "Bash(xargs grep -l \"game.*logic\\\\|scripts?\\\\|behavior\")",
+      "Bash(node *)",
+      "Bash(go install *)",
+      "Bash(protoc *)",
+      "Bash(xargs grep -l \"func.*\")"
+    ]
+  }
+}

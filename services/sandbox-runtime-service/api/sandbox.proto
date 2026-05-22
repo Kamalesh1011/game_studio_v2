@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package sandbox;
+
+// The sandbox runtime service definition.
+service SandboxService {
+  // Execute code in a sandbox environment.
+  rpc ExecuteCode (ExecuteCodeRequest) returns (ExecuteCodeResponse);
+
+  // Create a new sandbox with specified configuration.
+  rpc CreateSandbox (CreateSandboxRequest) returns (CreateSandboxResponse);
+
+  // Destroy a sandbox and release its resources.
+  rpc DestroySandbox (DestroySandboxRequest) returns (DestroySandboxResponse);
+
+  // Stream execution metrics and security events for a sandbox.
+  rpc MonitorExecution (MonitorExecutionRequest) returns (stream MonitorExecutionResponse);
+}
+
+// Request to execute code in a sandbox.
+message ExecuteCodeRequest {
+  // The sandbox ID in which to execute the code. If empty, a temporary sandbox is created.
+  string sandbox_id = 1;
+
+  // The code to execute.
+  string code = 2;
+
+  // The language/runtime of the code (e.g., "wasm", "javascript", "typescript").
+  string language = 3;
+
+  // Optional input data for the code execution.
+  bytes input = 4;
+
+  // Resource limits override for this execution (optional).
+  ResourceLimits limits = 5;
+
+  // Timeout in seconds for the execution.
+  int32 timeout_seconds = 6;
+}
+
+// Response from code execution.
+message ExecuteCodeResponse {
+  // The sandbox ID where the code was executed.
+  string sandbox_id = 1;
+
+  // The output from the code execution.
+  bytes output = 2;
+
+  // Any error message if execution failed.
+  string error = 3;
+
+  // Resource usage during execution.
+  ResourceUsage usage = 4;
+
+  // Whether the execution timed out.
+  bool timed_out = 5;
+}
+
+// Request to create a sandbox.
+message CreateSandboxRequest {
+  // Configuration for the sandbox.
+  SandboxConfig config = 1;
+}
+
+// Response from sandbox creation.
+message CreateSandboxResponse {
+  // The ID of the created sandbox.
+  string sandbox_id = 1;
+}
+
+// Request to destroy a sandbox.
+message DestroySandboxRequest {
+  // The ID of the sandbox to destroy.
+  string sandbox_id = 1;
+}
+
+// Response from sandbox destruction.
+message DestroySandboxResponse {
+  // Whether the destruction was successful.
+  bool success = 1;
+}
+
+// Request to monitor a sandbox.
+message MonitorExecutionRequest {
+  // The ID of the sandbox to monitor.
+  string sandbox_id = 1;
+}
+
+// Response streamed during sandbox monitoring.
+message MonitorExecutionResponse {
+  // Current resource usage.
+  ResourceUsage usage = 1;
+
+  // Any security events detected.
+  repeated SecurityEvent events = 2;
+
+  // Whether the sandbox is still active.
+  bool active = 3;
+}
+
+// Configuration for a sandbox.
+message SandboxConfig {
+  // The type of sandbox: "docker" or "wasm".
+  string type = 1;
+
+  // Resource limits for the sandbox.
+  ResourceLimits limits = 2;
+
+  // Security policy to apply.
+  string security_policy = 3;
+
+  // Environment variables to set.
+  map<string, string> env_vars = 4;
+
+  // Volumes to mount (host_path:container_path).
+  map<string, string> volumes = 5;
+
+  // Network access allowed (boolean).
+  bool network_access = 6;
+}
+
+// Resource limits for CPU, memory, I/O, and pids.
+message ResourceLimits {
+  // CPU limit in milliseconds per second (msec/sec).
+  int64 cpu_millis_per_sec = 1;
+
+  // Memory limit in bytes.
+  int64 memory_bytes = 2;
+
+  // I/O limit in bytes per second.
+  int64 io_bytes_per_sec = 3;
+
+  // Maximum number of processes/threads.
+  int64 max_pids = 4;
+}
+
+// Resource usage statistics.
+message ResourceUsage {
+  // CPU time used in milliseconds.
+  int64 cpu_millis = 1;
+
+  // Memory used in bytes.
+  int64 memory_bytes = 2;
+
+  // I/O used in bytes.
+  int64 io_bytes = 3;
+
+  // Number of processes/threads created.
+  int64 pids = 4;
+}
+
+// Security event detected during execution.
+message SecurityEvent {
+  // Type of event (e.g., "syscall", "file_access", "network").
+  string type = 1;
+
+  // Detailed description of the event.
+  string description = 2;
+
+  // Severity level: "low", "medium", "high", "critical".
+  string severity = 3;
+
+  // Timestamp of the event.
+  int64 timestamp = 4;
+}

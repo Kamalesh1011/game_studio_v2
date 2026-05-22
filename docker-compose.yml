@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # Frontend
+  game-builder:
+    build: ./frontend/game-builder
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./frontend/game-builder:/app
+      - /app/node_modules
+    depends_on:
+      - auth-service
+      - api-gateway
+
+  #Backend Services
+  asset-service:
+    build: ./services/asset-service
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/gamestudio
+      - GCLOUD_PROJECT=game-studio
+      - ASSETS_BUCKET=game-assets-dev
+    volumes:
+      - ./services/asset-service:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+
+  concept-graph-service:
+    build: ./services/concept-graph-service
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/gamestudio
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./services/concept-graph-service:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+      - redis
+
+  game-project-service:
+    build: ./services/game-project-service
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/gamestudio
+    volumes:
+      - ./services/game-project-service:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+
+  prompt-analyzer-service:
+    build: ./services/prompt-analyzer-service
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=development
+      - GCLOUD_PROJECT=game-studio
+      - CONCEPT_GRAPH_SERVICE_URL=http://concept-graph-service:3002
+    volumes:
+      - ./services/prompt-analyzer-service:/app
+      - /app/node_modules
+
+  # Infrastructure
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=gamestudio
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@claude-flow/plugin-agent-federation": "^1.0.0-alpha.16",
+    "@ruvector/rvf-wasm": "^0.1.6",
+    "framer-motion": "^12.39.0"
+  }
+}
